@@ -82,17 +82,15 @@ class EnqueueAssets{
         $is_bppiv_screen = ($post_type === 'bppiv-image-viewer') || ($post_type === 'product') || ($screen_id === 'bppiv-image-viewer_page_bppiv-support');
 
         if ( $is_bppiv_screen ) {
-            wp_register_style( 'bppiv-custom-style', BPPIV_PLUGIN_DIR . 'public/assets/css/admin-style.css',[], BPPIV_VERSION );
+            wp_register_style( 'bppiv-custom-style', BPPIV_PLUGIN_DIR . 'public/assets/css/admin-style.css',[], LivePreview::asset_version( 'public/assets/css/admin-style.css' ) );
             wp_enqueue_style( 'bppiv-custom-style' );
             
             // Script
-            wp_register_script( 'bppiv-admin-script', BPPIV_PLUGIN_DIR . 'public/assets/js/admin-scripts.js', ['jquery'], BPPIV_VERSION, true );
+            wp_register_script( 'bppiv-admin-script', BPPIV_PLUGIN_DIR . 'public/assets/js/admin-scripts.js', ['jquery'], LivePreview::asset_version( 'public/assets/js/admin-scripts.js' ), true );
             wp_enqueue_script( 'bppiv-admin-script' );
             
             wp_register_style( 'bppiv-readonly', BPPIV_PLUGIN_DIR . 'public/assets/css/readonly.css', [], BPPIV_VERSION );
             
-            // classic editor preview (only for our CPT)
-            wp_enqueue_script( 'classic-editor-preview', BPPIV_PLUGIN_DIR . 'build/classic-editor-preview.js', ['react', 'react-dom'], BPPIV_VERSION, true );
 
             // meta fields
             wp_register_script( 'bppiv-meta', BPPIV_PLUGIN_DIR . 'build/custom-codestar.js', ['jquery', 'wp-compose', 'lodash'], BPPIV_VERSION, true );
@@ -100,39 +98,17 @@ class EnqueueAssets{
 
             global $post;
             if ($screen === 'post.php' || $screen === 'post-new.php') {
-                if (isset($post) && $post->post_type === 'bppiv-image-viewer') {
-                    wp_add_inline_script('jquery-core', "
-                        function bppiv_copy_to_clipboard(text) {
-                            if (navigator.clipboard && window.isSecureContext) {
-                                return navigator.clipboard.writeText(text);
-                            } else {
-                                var textArea = document.createElement('textarea');
-                                textArea.value = text;
-                                textArea.style.position = 'fixed';
-                                textArea.style.left = '-9999px';
-                                textArea.style.top = '0';
-                                document.body.appendChild(textArea);
-                                textArea.focus();
-                                textArea.select();
-                                var successful = document.execCommand('copy');
-                                document.body.removeChild(textArea);
-                                return successful ? Promise.resolve() : Promise.reject();
-                            }
-                        }
-
-                        document.addEventListener('click', function(e){
-                            var el = e.target.closest('.shortcode_copy');
-                            if(!el) return;
-
-                            bppiv_copy_to_clipboard(el.dataset.code).then(function(){
-                                var original = el.innerHTML;
-                                el.innerHTML = 'Copied!';
-                                setTimeout(function(){
-                                    el.innerHTML = original;
-                                }, 1000);
-                            });
-                        });
-                    ");
+                if ( isset( $post ) && in_array( $post->post_type, array( 'bppiv-image-viewer', 'product' ), true ) ) {
+                    // Shortcode / embed code copy buttons, the embed dialog and the panorama type in the settings header.
+                    wp_enqueue_script( 'bppiv-admin-share', BPPIV_PLUGIN_DIR . 'public/assets/js/admin-share.js', array( 'jquery' ), LivePreview::asset_version( 'public/assets/js/admin-share.js' ), true );
+                    wp_localize_script( 'bppiv-admin-share', 'bppivShare', array(
+                        'copied'     => __( 'Copied!', 'panorama' ),
+                        'failed'     => __( 'Press Ctrl+C to copy', 'panorama' ),
+                        'type'       => __( 'Type:', 'panorama' ),
+                        'changeType' => __( 'Change the panorama type in Configuration', 'panorama' ),
+                        'image'      => __( 'Image', 'panorama' ),
+                        'video360'   => __( '360° Video', 'panorama' ),
+                    ) );
                 }
             }
         }

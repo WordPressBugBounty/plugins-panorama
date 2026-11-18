@@ -4,7 +4,7 @@
  * Plugin Name: Panorama – Turn Photos into Immersive Virtual Tours
  * Description: A lite Weight Plugin that helps you, Easily display panoramic 360 degree images / videos into WordPress Website in Post, Page, Widget Area using shortCode. 
  * Plugin URI:  https://bplugins.com/products/panorama
- * Version: 1.8.4
+ * Version: 1.9.0
  * Author: bPlugins
  * Author URI: https://bplugins.com
  * License: GPLv2 or later
@@ -62,14 +62,18 @@ if ( function_exists( 'panorama_fs' ) ) {
     do_action( 'panorama_fs_loaded' );
 
     define( 'BPPIV_PLUGIN_DIR', plugin_dir_url( __FILE__ ) );
-    define( 'BPPIV_VERSION', ( isset( $_SERVER['HTTP_HOST'] ) && 'localhost' === $_SERVER['HTTP_HOST'] ) ? time() : '1.8.4' );
+    define( 'BPPIV_VERSION', ( isset( $_SERVER['HTTP_HOST'] ) && 'localhost' === $_SERVER['HTTP_HOST'] ) ? time() : '1.9.0' );
     defined( 'BPPIV_PATH' )     || define( 'BPPIV_PATH',     plugin_dir_path( __FILE__ ) );
     defined( 'BPPIV__FILE__' )  || define( 'BPPIV__FILE__',  __FILE__ );
     define( 'BPPIV_HAS_PRO', false );
 
-    require_once 'vendor/csf/codestar-framework.php';
-    require_once 'admin/ads/submenu.php';
-    require_once 'product-spot.php';
+    require_once BPPIV_PATH . 'vendor/csf/codestar-framework.php';
+    require_once BPPIV_PATH . 'admin/ads/submenu.php';
+    require_once BPPIV_PATH . 'product-spot.php';
+
+    if ( file_exists( BPPIV_PATH . 'inc/class-panorama-promo-banner.php' ) ) {
+        require_once BPPIV_PATH . 'inc/class-panorama-promo-banner.php';
+    }
 
     require_once BPPIV_PATH . 'inc/helpers.php';
 
@@ -107,5 +111,5 @@ if ( function_exists( 'panorama_fs' ) ) {
         }
     }
 
-    require_once 'shortcode.php';
+    require_once BPPIV_PATH . 'shortcode.php';
 }
